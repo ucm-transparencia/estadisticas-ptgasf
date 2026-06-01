@@ -810,25 +810,38 @@ function initChart(id) {
   }
 }
 
-// Chart 1 – Stacked bar por tipo de centro
+// Chart 1 – Stacked bar por tipo de centro, desglosado por sexo y tipo de personal
 function initChart1() {
   const labels = ['C. Form. Permanente','C. Donación Cuerpos','Colegios Mayores','Consejo Social','Consorcio Urb.','Defensor Univ.','Esc. Esp. Prof.','Esc. Doctorado','Esc. Gobierno','Facultades','Fund. General','H. Clínico Vet.','Institutos Univ.','Interv. Serv. Fisc.','Servicios'];
-  const carrera  = [10,3,12,2,3,6,6,6,5,744,2,12,17,4,612];
-  const interino = [0,0,1,0,0,0,0,1,1,120,0,2,1,0,94];
-  const eventual = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,3];
+  // F. Carrera: H / M  — datos de la tabla sección 1
+  const cH = [5,  0,  4,  1,  1,  2,  3,  0,  3,  202, 0,  4,  6,  1,  158];
+  const cM = [5,  3,  8,  1,  2,  4,  3,  6,  2,  542, 2,  8,  11, 3,  454];
+  // F. Interino: H / M
+  const iH = [0,  0,  0,  0,  0,  0,  0,  0,  0,  29,  0,  0,  1,  0,  23];
+  const iM = [0,  0,  1,  0,  0,  0,  0,  1,  1,  91,  0,  2,  0,  0,  71];
+  // P. Eventual: H / M
+  const eH = [0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  1];
+  const eM = [0,  0,  0,  0,  0,  0,  0,  0,  0,  0,   0,  0,  0,  0,  2];
+
   charts['s1'] = new Chart(document.getElementById('chart1'), {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        { label:'F. Carrera',  data: carrera,  backgroundColor: ALPHA(RED,.85),    borderRadius:4 },
-        { label:'F. Interino', data: interino, backgroundColor: ALPHA(ORANGE,.8),  borderRadius:4 },
-        { label:'P. Eventual', data: eventual, backgroundColor: ALPHA(BLUE,.8),    borderRadius:4 },
+        { label:'F. Carrera · Mujer',    data: cM, backgroundColor: ALPHA('#b71234',.75), borderRadius:3 },
+        { label:'F. Carrera · Hombre',   data: cH, backgroundColor: ALPHA('#b71234',.40), borderRadius:3 },
+        { label:'F. Interino · Mujer',   data: iM, backgroundColor: ALPHA(ORANGE,.80),    borderRadius:3 },
+        { label:'F. Interino · Hombre',  data: iH, backgroundColor: ALPHA(ORANGE,.40),    borderRadius:3 },
+        { label:'P. Eventual · Mujer',   data: eM, backgroundColor: ALPHA(BLUE,.80),      borderRadius:3 },
+        { label:'P. Eventual · Hombre',  data: eH, backgroundColor: ALPHA(BLUE,.40),      borderRadius:3 },
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend:{ position:'top' }, tooltip:{ mode:'index', intersect:false } },
+      plugins: {
+        legend:{ position:'top', labels:{ boxWidth:12, font:{size:11} } },
+        tooltip:{ mode:'index', intersect:false }
+      },
       scales: {
         x: { stacked:true, ticks:{ font:{size:10} } },
         y: { stacked:true, title:{ display:true, text:'Personas' } }
@@ -837,37 +850,59 @@ function initChart1() {
   });
 }
 
-// Chart 2 – Horizontal bar por facultad (total)
+// Chart 2 – Horizontal stacked bar por facultad, desglosado por sexo y tipo de personal
 function initChart2() {
-  const raw = [
-    {l:'F. Filología',v:59},{l:'F. CC. Económicas',v:53},{l:'F. Derecho',v:53},
-    {l:'F. Geografía e Hist.',v:46},{l:'F. CC. Información',v:44},{l:'F. Medicina',v:49},
-    {l:'F. CC. Políticas',v:42},{l:'F. Psicología',v:40},{l:'F. Educación-CFP',v:38},
-    {l:'F. CC. Físicas',v:32},{l:'F. CC. Químicas',v:32},{l:'F. CC. Biológicas',v:30},
-    {l:'F. CC. Matemáticas',v:29},{l:'F. Filosofía',v:28},{l:'F. Bellas Artes',v:27},
-    {l:'F. CC. Geológicas',v:25},{l:'F. Informática',v:25},{l:'F. Comercio y Tur.',v:24},
-    {l:'F. Óptica y Optom.',v:21},{l:'F. Trabajo Social',v:21},{l:'F. Odontología',v:31},
-    {l:'F. Veterinaria',v:31},{l:'F. Enfermería',v:20},{l:'F. Farmacia',v:33},
-    {l:'F. Estudios Estad.',v:16},{l:'F. CC. Doc.',v:16}
-  ].sort((a,b)=>b.v-a.v);
+  // Orden descendente por total
+  const facs = [
+    { l:'F. Filología',         cH:19, cM:30, iH:3,  iM:7  },
+    { l:'F. CC. Económicas',    cH:10, cM:38, iH:1,  iM:4  },
+    { l:'F. Derecho',           cH:7,  cM:38, iH:2,  iM:6  },
+    { l:'F. Medicina',          cH:10, cM:30, iH:1,  iM:8  },
+    { l:'F. Geografía e Hist.', cH:13, cM:27, iH:1,  iM:5  },
+    { l:'F. CC. Información',   cH:12, cM:28, iH:0,  iM:4  },
+    { l:'F. CC. Políticas',     cH:7,  cM:25, iH:2,  iM:8  },
+    { l:'F. Psicología',        cH:8,  cM:27, iH:2,  iM:3  },
+    { l:'F. Educación-CFP',     cH:9,  cM:24, iH:2,  iM:3  },
+    { l:'F. Farmacia',          cH:7,  cM:19, iH:1,  iM:6  },
+    { l:'F. Odontología',       cH:4,  cM:25, iH:0,  iM:2  },
+    { l:'F. Veterinaria',       cH:11, cM:18, iH:0,  iM:2  },
+    { l:'F. CC. Físicas',       cH:8,  cM:22, iH:1,  iM:1  },
+    { l:'F. CC. Químicas',      cH:6,  cM:20, iH:0,  iM:6  },
+    { l:'F. CC. Biológicas',    cH:8,  cM:18, iH:0,  iM:4  },
+    { l:'F. CC. Matemáticas',   cH:10, cM:18, iH:0,  iM:1  },
+    { l:'F. Filosofía',         cH:8,  cM:20, iH:0,  iM:0  },
+    { l:'F. Bellas Artes',      cH:6,  cM:15, iH:1,  iM:5  },
+    { l:'F. CC. Geológicas',    cH:9,  cM:13, iH:1,  iM:2  },
+    { l:'F. Informática',       cH:8,  cM:11, iH:3,  iM:3  },
+    { l:'F. Comercio y Tur.',   cH:2,  cM:18, iH:1,  iM:3  },
+    { l:'F. Óptica y Optom.',   cH:4,  cM:15, iH:2,  iM:0  },
+    { l:'F. Trabajo Social',    cH:3,  cM:13, iH:1,  iM:4  },
+    { l:'F. Enfermería',        cH:8,  cM:10, iH:1,  iM:1  },
+    { l:'F. Estudios Estad.',   cH:2,  cM:9,  iH:2,  iM:3  },
+    { l:'F. CC. Doc.',          cH:3,  cM:12, iH:1,  iM:0  },
+  ].sort((a,b)=>(b.cH+b.cM+b.iH+b.iM)-(a.cH+a.cM+a.iH+a.iM));
+
   charts['s2'] = new Chart(document.getElementById('chart2'), {
     type: 'bar',
     data: {
-      labels: raw.map(x=>x.l),
-      datasets:[{
-        label:'Total personal',
-        data: raw.map(x=>x.v),
-        backgroundColor: raw.map((_,i)=> `hsl(${350 - i*8},${70-i*1}%,${35+i*1}%)`),
-        borderRadius: 5,
-      }]
+      labels: facs.map(x=>x.l),
+      datasets: [
+        { label:'F. Carrera · Mujer',   data: facs.map(x=>x.cM), backgroundColor: ALPHA('#b71234',.75), borderRadius:3 },
+        { label:'F. Carrera · Hombre',  data: facs.map(x=>x.cH), backgroundColor: ALPHA('#b71234',.35), borderRadius:3 },
+        { label:'F. Interino · Mujer',  data: facs.map(x=>x.iM), backgroundColor: ALPHA(ORANGE,.80),    borderRadius:3 },
+        { label:'F. Interino · Hombre', data: facs.map(x=>x.iH), backgroundColor: ALPHA(ORANGE,.40),    borderRadius:3 },
+      ]
     },
     options: {
       indexAxis: 'y',
       responsive: true, maintainAspectRatio: false,
-      plugins:{ legend:{display:false} },
+      plugins:{
+        legend:{ position:'top', labels:{ boxWidth:12, font:{size:11} } },
+        tooltip:{ mode:'index', intersect:false }
+      },
       scales:{
-        x:{ title:{display:true,text:'Personas'} },
-        y:{ ticks:{ font:{size:11} } }
+        x:{ stacked:true, title:{display:true,text:'Personas'} },
+        y:{ stacked:true, ticks:{ font:{size:11} } }
       }
     }
   });
