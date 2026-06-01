@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Estadísticas PTGAS Funcionario – Mayo 2026 | UCM</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ucm-red: #b71234;
+    --ucm-red-dark: #8e0d26;
+    --ucm-red-light: #f5e6ea;
+    --text: #2a2a2a;
+    --text-muted: #5e5e5e;
+    --border: #e0e0e0;
+    --bg: #f4f4f2;
+    --white: #ffffff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--ucm-red);
+    color: #fff;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    box-shadow: 0 2px 8px rgba(183,18,52,0.4);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .site-header .logo {
+    font-family: 'Source Serif 4', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .site-header .logo span { font-weight: 300; opacity: .85; }
+  .site-header .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .5px;
+  }
+
+  /* LAYOUT */
+  .layout {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* SIDEBAR NAV */
+  .sidebar {
+    position: sticky;
+    top: 76px;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .sidebar-header {
+    background: var(--ucm-red);
+    color: #fff;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .sidebar nav { padding: 12px 0; }
+  .sidebar nav a {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 18px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.4;
+    transition: background .15s, color .15s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar nav a:hover, .sidebar nav a.active {
+    background: var(--ucm-red-light);
+    color: var(--ucm-red);
+    border-left-color: var(--ucm-red);
+  }
+  .sidebar nav a .num {
+    min-width: 20px;
+    height: 20px;
+    background: var(--ucm-red);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .sidebar nav a:hover .num, .sidebar nav a.active .num {
+    background: var(--ucm-red-dark);
+  }
+  .sidebar-meta {
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .sidebar-meta strong { color: var(--text); }
+
+  /* MAIN CONTENT */
+  .main {}
+  
+  .page-intro {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--ucm-red);
+  }
+  .page-intro h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ucm-red);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .page-intro .subtitle {
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    border-top: 3px solid var(--ucm-red);
+    text-align: center;
+  }
+  .kpi .kpi-val {
+    font-family: 'Source Serif 4', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ucm-red);
+    line-height: 1;
+  }
+  .kpi .kpi-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    font-weight: 500;
+  }
+
+  /* SECTION CARDS */
+  .stat-section {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    scroll-margin-top: 80px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    cursor: pointer;
+    user-select: none;
+    gap: 16px;
+    transition: background .15s;
+  }
+  .section-head:hover { background: #fafafa; }
+  .section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+  }
+  .section-num {
+    width: 32px; height: 32px;
+    background: var(--ucm-red);
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-head h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .section-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-toggle {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-toggle:hover { border-color: var(--ucm-red); color: var(--ucm-red); }
+  .btn-toggle.active { background: var(--ucm-red); border-color: var(--ucm-red); color: #fff; }
+  .chevron {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .25s, background .15s, border-color .15s;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .section-head:hover .chevron { border-color: var(--ucm-red); color: var(--ucm-red); }
+  .stat-section.open .chevron { transform: rotate(180deg); background: var(--ucm-red); border-color: var(--ucm-red); color: #fff; }
+
+  .section-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .45s cubic-bezier(0.4,0,0.2,1);
+  }
+  .stat-section.open .section-body { max-height: 3000px; }
+
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 0 24px; }
+
+  /* VIEW TABS */
+  .view-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 16px 24px 0;
+  }
+  .view-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: none;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .view-tab.active { background: var(--ucm-red); border-color: var(--ucm-red); color: #fff; }
+  .view-tab:hover:not(.active) { border-color: var(--ucm-red); color: var(--ucm-red); }
+
+  /* TABLE */
+  .table-wrap {
+    padding: 16px 24px 24px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: #f7f0f2;
+    color: var(--ucm-red);
+    font-weight: 600;
+    padding: 9px 10px;
+    text-align: center;
+    border-bottom: 2px solid var(--ucm-red);
+    white-space: nowrap;
+  }
+  thead th:first-child { text-align: left; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tbody tr:hover { background: var(--ucm-red-light); }
+  tbody td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  tbody td:first-child { text-align: left; font-weight: 400; }
+  tbody tr:last-child td {
+    font-weight: 700;
+    color: var(--ucm-red);
+    background: var(--ucm-red-light);
+    border-top: 2px solid var(--ucm-red);
+  }
+  .tag-m { color: #1565c0; font-weight: 600; }
+  .tag-h { color: #6a1b9a; font-weight: 600; }
+
+  /* CHART */
+  .chart-wrap {
+    padding: 16px 24px 24px;
+    display: none;
+  }
+  .chart-wrap.visible { display: block; }
+  .chart-canvas-box {
+    position: relative;
+    width: 100%;
+  }
+
+  /* FOOTER */
+  .site-footer {
+    background: var(--ucm-red);
+    color: rgba(255,255,255,0.75);
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    margin-top: 0;
+  }
+  .site-footer strong { color: #fff; }
+
+  /* Scroll-to-top */
+  #back-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--ucm-red);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 42px; height: 42px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    transition: background .15s, opacity .3s;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #back-top.show { opacity: 1; pointer-events: all; }
+  #back-top:hover { background: var(--ucm-red-dark); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .kpi-strip { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 500px) {
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .site-header { padding: 0 16px; }
+    .layout { padding: 16px 12px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a class="logo" href="#">UCM <span>· Portal de Transparencia</span></a>
+  <span class="badge">Mayo 2026</span>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">Índice de estadísticas</div>
+    <nav>
+      <a href="#s1"><span class="num">1</span>Por tipo de centro y sexo</a>
+      <a href="#s2"><span class="num">2</span>Por facultades y sexo</a>
+      <a href="#s3"><span class="num">3</span>Por tipo de personal</a>
+      <a href="#s4"><span class="num">4</span>Por tipo de personal y sexo</a>
+      <a href="#s5"><span class="num">5</span>Por grupo de edad y sexo</a>
+    </nav>
+    <div class="sidebar-meta">
+      <strong>Referencia:</strong> PTGAS Funcionario<br>
+      <strong>Fecha:</strong> Mayo 2026<br>
+      <strong>Fuente:</strong> Sección RPT PTGAS Funcionario, Servicio PTGAS Funcionario — UCM
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- Intro -->
+    <div class="page-intro">
+      <h1>Estadísticas · Personal Técnico, de Gestión y de Administración y Servicios</h1>
+      <p class="subtitle">Personal Funcionario · Universidad Complutense de Madrid · Mayo 2026</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-val">1.667</div>
+        <div class="kpi-label">Total Personal</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">1.223</div>
+        <div class="kpi-label">Mujeres</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">444</div>
+        <div class="kpi-label">Hombres</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">86,6%</div>
+        <div class="kpi-label">F. Carrera</div>
+      </div>
+    </div>
+
+    <!-- ===== SECCIÓN 1 ===== -->
+    <div class="stat-section" id="s1">
+      <div class="section-head" onclick="toggleSection(this)">
+        <div class="section-title-group">
+          <span class="section-num">1</span>
+          <h2>Por tipo de centro, tipo de personal y sexo</h2>
+        </div>
+        <div class="section-controls">
+          <button class="btn-toggle" onclick="toggleView(event,'s1','chart')" id="s1-chart-btn">
+            📊 Gráfico
+          </button>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="section-body">
+        <hr class="section-divider">
+        <!-- TABLE -->
+        <div class="table-wrap" id="s1-table">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Tipo de Centro</th>
+                <th colspan="3">F. Carrera</th>
+                <th colspan="3">F. Interino</th>
+                <th colspan="3">P. Eventual</th>
+                <th rowspan="2">Total General</th>
+              </tr>
+              <tr>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>C. de Formación Permanente</td><td>5</td><td>5</td><td>10</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>10</strong></td></tr>
+              <tr><td>Centro Donación Cuerpos</td><td>—</td><td>3</td><td>3</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>3</strong></td></tr>
+              <tr><td>Colegios Mayores</td><td>4</td><td>8</td><td>12</td><td>—</td><td>1</td><td>1</td><td>—</td><td>—</td><td>—</td><td><strong>13</strong></td></tr>
+              <tr><td>Consejo Social</td><td>1</td><td>1</td><td>2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>2</strong></td></tr>
+              <tr><td>Consorcio Urbanístico</td><td>1</td><td>2</td><td>3</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>3</strong></td></tr>
+              <tr><td>Defensor Universitario</td><td>2</td><td>4</td><td>6</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>6</strong></td></tr>
+              <tr><td>Esc. Esp. Prof.</td><td>3</td><td>3</td><td>6</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>6</strong></td></tr>
+              <tr><td>Escuela de Doctorado</td><td>—</td><td>6</td><td>6</td><td>—</td><td>1</td><td>1</td><td>—</td><td>—</td><td>—</td><td><strong>7</strong></td></tr>
+              <tr><td>Escuela de Gobierno</td><td>3</td><td>2</td><td>5</td><td>—</td><td>1</td><td>1</td><td>—</td><td>—</td><td>—</td><td><strong>6</strong></td></tr>
+              <tr><td>Facultades</td><td>202</td><td>542</td><td>744</td><td>29</td><td>91</td><td>120</td><td>—</td><td>—</td><td>—</td><td><strong>864</strong></td></tr>
+              <tr><td>Fundación General</td><td>—</td><td>2</td><td>2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>2</strong></td></tr>
+              <tr><td>Hospital Clínico Veterinario</td><td>4</td><td>8</td><td>12</td><td>—</td><td>2</td><td>2</td><td>—</td><td>—</td><td>—</td><td><strong>14</strong></td></tr>
+              <tr><td>Institutos Univ.</td><td>6</td><td>11</td><td>17</td><td>1</td><td>—</td><td>1</td><td>—</td><td>—</td><td>—</td><td><strong>18</strong></td></tr>
+              <tr><td>Intervención Serv. Fiscal.</td><td>1</td><td>3</td><td>4</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>4</strong></td></tr>
+              <tr><td>Servicios</td><td>158</td><td>454</td><td>612</td><td>23</td><td>71</td><td>94</td><td>1</td><td>2</td><td>3</td><td><strong>709</strong></td></tr>
+              <tr><td><strong>Total General</strong></td><td><strong>390</strong></td><td><strong>1.054</strong></td><td><strong>1.444</strong></td><td><strong>53</strong></td><td><strong>167</strong></td><td><strong>220</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>3</strong></td><td><strong>1.667</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- CHART -->
+        <div class="chart-wrap" id="s1-chart">
+          <div class="chart-canvas-box" style="height:400px;">
+            <canvas id="chart1"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECCIÓN 2 ===== -->
+    <div class="stat-section" id="s2">
+      <div class="section-head" onclick="toggleSection(this)">
+        <div class="section-title-group">
+          <span class="section-num">2</span>
+          <h2>Por facultades, tipo de personal y sexo</h2>
+        </div>
+        <div class="section-controls">
+          <button class="btn-toggle" onclick="toggleView(event,'s2','chart')" id="s2-chart-btn">
+            📊 Gráfico
+          </button>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="section-body">
+        <hr class="section-divider">
+        <div class="table-wrap" id="s2-table">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Facultad</th>
+                <th colspan="3">F. Carrera</th>
+                <th colspan="3">F. Interino</th>
+                <th rowspan="2">Total General</th>
+              </tr>
+              <tr>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>F. Bellas Artes</td><td>6</td><td>15</td><td>21</td><td>1</td><td>5</td><td>6</td><td><strong>27</strong></td></tr>
+              <tr><td>F. CC. Químicas</td><td>6</td><td>20</td><td>26</td><td>—</td><td>6</td><td>6</td><td><strong>32</strong></td></tr>
+              <tr><td>F. CC. Biológicas</td><td>8</td><td>18</td><td>26</td><td>—</td><td>4</td><td>4</td><td><strong>30</strong></td></tr>
+              <tr><td>F. CC. Documentación</td><td>3</td><td>12</td><td>15</td><td>1</td><td>—</td><td>1</td><td><strong>16</strong></td></tr>
+              <tr><td>F. CC. Económicas y Emp.</td><td>10</td><td>38</td><td>48</td><td>1</td><td>4</td><td>5</td><td><strong>53</strong></td></tr>
+              <tr><td>F. CC. Físicas</td><td>8</td><td>22</td><td>30</td><td>1</td><td>1</td><td>2</td><td><strong>32</strong></td></tr>
+              <tr><td>F. CC. Geológicas</td><td>9</td><td>13</td><td>22</td><td>1</td><td>2</td><td>3</td><td><strong>25</strong></td></tr>
+              <tr><td>F. CC. Información</td><td>12</td><td>28</td><td>40</td><td>—</td><td>4</td><td>4</td><td><strong>44</strong></td></tr>
+              <tr><td>F. CC. Matemáticas</td><td>10</td><td>18</td><td>28</td><td>—</td><td>1</td><td>1</td><td><strong>29</strong></td></tr>
+              <tr><td>F. CC. Políticas y Sociol.</td><td>7</td><td>25</td><td>32</td><td>2</td><td>8</td><td>10</td><td><strong>42</strong></td></tr>
+              <tr><td>F. Comercio y Turismo</td><td>2</td><td>18</td><td>20</td><td>1</td><td>3</td><td>4</td><td><strong>24</strong></td></tr>
+              <tr><td>F. Derecho</td><td>7</td><td>38</td><td>45</td><td>2</td><td>6</td><td>8</td><td><strong>53</strong></td></tr>
+              <tr><td>F. Educación-C.F.P.</td><td>9</td><td>24</td><td>33</td><td>2</td><td>3</td><td>5</td><td><strong>38</strong></td></tr>
+              <tr><td>F. Enfermería, Fisiot. y Podol.</td><td>8</td><td>10</td><td>18</td><td>1</td><td>1</td><td>2</td><td><strong>20</strong></td></tr>
+              <tr><td>F. Estudios Estadísticos</td><td>2</td><td>9</td><td>11</td><td>2</td><td>3</td><td>5</td><td><strong>16</strong></td></tr>
+              <tr><td>F. Farmacia</td><td>7</td><td>19</td><td>26</td><td>1</td><td>6</td><td>7</td><td><strong>33</strong></td></tr>
+              <tr><td>F. Filología</td><td>19</td><td>30</td><td>49</td><td>3</td><td>7</td><td>10</td><td><strong>59</strong></td></tr>
+              <tr><td>F. Filosofía</td><td>8</td><td>20</td><td>28</td><td>—</td><td>—</td><td>—</td><td><strong>28</strong></td></tr>
+              <tr><td>F. Geografía e Historia</td><td>13</td><td>27</td><td>40</td><td>1</td><td>5</td><td>6</td><td><strong>46</strong></td></tr>
+              <tr><td>F. Informática</td><td>8</td><td>11</td><td>19</td><td>3</td><td>3</td><td>6</td><td><strong>25</strong></td></tr>
+              <tr><td>F. Medicina</td><td>10</td><td>30</td><td>40</td><td>1</td><td>8</td><td>9</td><td><strong>49</strong></td></tr>
+              <tr><td>F. Odontología</td><td>4</td><td>25</td><td>29</td><td>—</td><td>2</td><td>2</td><td><strong>31</strong></td></tr>
+              <tr><td>F. Óptica y Optometría</td><td>4</td><td>15</td><td>19</td><td>2</td><td>—</td><td>2</td><td><strong>21</strong></td></tr>
+              <tr><td>F. Psicología</td><td>8</td><td>27</td><td>35</td><td>2</td><td>3</td><td>5</td><td><strong>40</strong></td></tr>
+              <tr><td>F. Trabajo Social</td><td>3</td><td>13</td><td>16</td><td>1</td><td>4</td><td>5</td><td><strong>21</strong></td></tr>
+              <tr><td>F. Veterinaria</td><td>11</td><td>18</td><td>29</td><td>—</td><td>2</td><td>2</td><td><strong>31</strong></td></tr>
+              <tr><td><strong>Total General</strong></td><td><strong>202</strong></td><td><strong>543</strong></td><td><strong>745</strong></td><td><strong>29</strong></td><td><strong>91</strong></td><td><strong>120</strong></td><td><strong>865</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-wrap" id="s2-chart">
+          <div class="chart-canvas-box" style="height:640px;">
+            <canvas id="chart2"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECCIÓN 3 ===== -->
+    <div class="stat-section" id="s3">
+      <div class="section-head" onclick="toggleSection(this)">
+        <div class="section-title-group">
+          <span class="section-num">3</span>
+          <h2>Por tipo de personal</h2>
+        </div>
+        <div class="section-controls">
+          <button class="btn-toggle" onclick="toggleView(event,'s3','chart')" id="s3-chart-btn">
+            📊 Gráfico
+          </button>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="section-body">
+        <hr class="section-divider">
+        <div class="table-wrap" id="s3-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de Personal</th>
+                <th class="tag-h">Hombres</th>
+                <th class="tag-m">Mujeres</th>
+                <th>Total General</th>
+                <th>% Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>F. Carrera</td><td>390</td><td>1.054</td><td>1.444</td><td>86,62%</td></tr>
+              <tr><td>F. Interino</td><td>53</td><td>167</td><td>220</td><td>13,20%</td></tr>
+              <tr><td>P. Eventual</td><td>1</td><td>2</td><td>3</td><td>0,18%</td></tr>
+              <tr><td><strong>Total General</strong></td><td><strong>444</strong></td><td><strong>1.223</strong></td><td><strong>1.667</strong></td><td><strong>100%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-wrap" id="s3-chart">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+            <div class="chart-canvas-box" style="height:280px;"><canvas id="chart3a"></canvas></div>
+            <div class="chart-canvas-box" style="height:280px;"><canvas id="chart3b"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECCIÓN 4 ===== -->
+    <div class="stat-section" id="s4">
+      <div class="section-head" onclick="toggleSection(this)">
+        <div class="section-title-group">
+          <span class="section-num">4</span>
+          <h2>Por tipo de personal y sexo</h2>
+        </div>
+        <div class="section-controls">
+          <button class="btn-toggle" onclick="toggleView(event,'s4','chart')" id="s4-chart-btn">
+            📊 Gráfico
+          </button>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="section-body">
+        <hr class="section-divider">
+        <div class="table-wrap" id="s4-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de Personal</th>
+                <th class="tag-h">Hombres</th>
+                <th>% H</th>
+                <th class="tag-m">Mujeres</th>
+                <th>% M</th>
+                <th>Total General</th>
+                <th>% Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>F. Carrera</td><td>390</td><td>23,40%</td><td>1.054</td><td>63,23%</td><td>1.444</td><td>86,62%</td></tr>
+              <tr><td>F. Interino</td><td>53</td><td>3,18%</td><td>167</td><td>10,02%</td><td>220</td><td>13,20%</td></tr>
+              <tr><td>P. Eventual</td><td>1</td><td>0,06%</td><td>2</td><td>0,12%</td><td>3</td><td>0,18%</td></tr>
+              <tr><td><strong>Total General</strong></td><td><strong>444</strong></td><td><strong>26,63%</strong></td><td><strong>1.223</strong></td><td><strong>73,37%</strong></td><td><strong>1.667</strong></td><td><strong>100%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-wrap" id="s4-chart">
+          <div class="chart-canvas-box" style="height:300px;"><canvas id="chart4"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECCIÓN 5 ===== -->
+    <div class="stat-section" id="s5">
+      <div class="section-head" onclick="toggleSection(this)">
+        <div class="section-title-group">
+          <span class="section-num">5</span>
+          <h2>Por grupo de edad, sexo y tipo de personal</h2>
+        </div>
+        <div class="section-controls">
+          <button class="btn-toggle" onclick="toggleView(event,'s5','chart')" id="s5-chart-btn">
+            📊 Gráfico
+          </button>
+          <div class="chevron">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="section-body">
+        <hr class="section-divider">
+        <div class="view-tabs" id="s5-tabs">
+          <button class="view-tab active" onclick="switchAgeTab('carrera')">F. Carrera</button>
+          <button class="view-tab" onclick="switchAgeTab('interino')">F. Interino</button>
+          <button class="view-tab" onclick="switchAgeTab('eventual')">P. Eventual</button>
+        </div>
+        <div class="table-wrap" id="s5-table">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Grupo de Edad</th>
+                <th colspan="3">F. Carrera</th>
+                <th colspan="3">F. Interino</th>
+                <th colspan="3">P. Eventual</th>
+                <th rowspan="2">Total General</th>
+              </tr>
+              <tr>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+                <th class="tag-h">Hombre</th><th class="tag-m">Mujer</th><th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>De 20 a 24</td><td>—</td><td>2</td><td>2</td><td>1</td><td>1</td><td>2</td><td>—</td><td>—</td><td>—</td><td><strong>4</strong></td></tr>
+              <tr><td>De 25 a 29</td><td>8</td><td>11</td><td>19</td><td>4</td><td>4</td><td>8</td><td>—</td><td>—</td><td>—</td><td><strong>27</strong></td></tr>
+              <tr><td>De 30 a 34</td><td>12</td><td>25</td><td>37</td><td>3</td><td>8</td><td>11</td><td>—</td><td>—</td><td>—</td><td><strong>48</strong></td></tr>
+              <tr><td>De 35 a 39</td><td>27</td><td>41</td><td>68</td><td>12</td><td>10</td><td>22</td><td>—</td><td>—</td><td>—</td><td><strong>90</strong></td></tr>
+              <tr><td>De 40 a 44</td><td>33</td><td>68</td><td>101</td><td>10</td><td>24</td><td>34</td><td>—</td><td>—</td><td>—</td><td><strong>135</strong></td></tr>
+              <tr><td>De 45 a 49</td><td>62</td><td>122</td><td>184</td><td>5</td><td>35</td><td>40</td><td>—</td><td>—</td><td>—</td><td><strong>224</strong></td></tr>
+              <tr><td>De 50 a 54</td><td>48</td><td>171</td><td>219</td><td>8</td><td>38</td><td>46</td><td>—</td><td>—</td><td>—</td><td><strong>265</strong></td></tr>
+              <tr><td>De 55 a 59</td><td>89</td><td>271</td><td>360</td><td>5</td><td>30</td><td>35</td><td>1</td><td>—</td><td>1</td><td><strong>396</strong></td></tr>
+              <tr><td>De 60 a 64</td><td>98</td><td>297</td><td>395</td><td>5</td><td>15</td><td>20</td><td>—</td><td>1</td><td>1</td><td><strong>416</strong></td></tr>
+              <tr><td>De 65 y más</td><td>12</td><td>47</td><td>59</td><td>—</td><td>2</td><td>2</td><td>—</td><td>1</td><td>1</td><td><strong>62</strong></td></tr>
+              <tr><td><strong>Total General</strong></td><td><strong>389</strong></td><td><strong>1.055</strong></td><td><strong>1.444</strong></td><td><strong>53</strong></td><td><strong>167</strong></td><td><strong>220</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>3</strong></td><td><strong>1.667</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-wrap" id="s5-chart">
+          <div class="chart-canvas-box" style="height:380px;"><canvas id="chart5"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /layout -->
+
+<footer class="site-footer">
+  <strong>Universidad Complutense de Madrid</strong> · Sección RPT PTGAS Funcionario · Servicio PTGAS Funcionario · Mayo 2026
+</footer>
+
+<button id="back-top" title="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ── TOGGLE SECTION ───────────────────────────────────────────
+function toggleSection(head) {
+  const sec = head.closest('.stat-section');
+  sec.classList.toggle('open');
+  if (sec.classList.contains('open')) {
+    const id = sec.id;
+    if (!chartsInit[id]) { initChart(id); chartsInit[id] = true; }
+  }
+}
+
+// ── TOGGLE VIEW (table / chart) ───────────────────────────────
+function toggleView(e, secId, view) {
+  e.stopPropagation();
+  const sec = document.getElementById(secId);
+  if (!sec.classList.contains('open')) {
+    sec.classList.add('open');
+    if (!chartsInit[secId]) { initChart(secId); chartsInit[secId] = true; }
+  }
+  const btn = document.getElementById(secId + '-chart-btn');
+  const chartDiv = document.getElementById(secId + '-chart');
+  const tableDiv = document.getElementById(secId + '-table');
+  const tabsDiv  = document.getElementById(secId + '-tabs');
+  const isChart = chartDiv.classList.contains('visible');
+  if (!isChart) {
+    chartDiv.classList.add('visible');
+    if (tableDiv) tableDiv.style.display = 'none';
+    if (tabsDiv)  tabsDiv.style.display = 'none';
+    btn.classList.add('active');
+    btn.textContent = '📋 Tabla';
+    if (!chartsInit[secId]) { initChart(secId); chartsInit[secId] = true; }
+  } else {
+    chartDiv.classList.remove('visible');
+    if (tableDiv) tableDiv.style.display = '';
+    if (tabsDiv)  tabsDiv.style.display = '';
+    btn.classList.remove('active');
+    btn.textContent = '📊 Gráfico';
+  }
+}
+
+// ── AGE TAB ──────────────────────────────────────────────────
+let currentAgeTab = 'carrera';
+function switchAgeTab(tab) {
+  currentAgeTab = tab;
+  document.querySelectorAll('#s5-tabs .view-tab').forEach((b,i) => {
+    b.classList.toggle('active', ['carrera','interino','eventual'][i] === tab);
+  });
+  if (charts['s5']) { charts['s5'].destroy(); charts['s5'] = null; }
+  initChart5();
+}
+
+// ── CHARTS ───────────────────────────────────────────────────
+const charts = {};
+const chartsInit = {};
+
+const RED      = '#b71234';
+const RED_DARK = '#8e0d26';
+const BLUE     = '#1565c0';
+const PURPLE   = '#6a1b9a';
+const ORANGE   = '#e65100';
+const GREEN    = '#2e7d32';
+const TEAL     = '#00695c';
+const ALPHA    = (hex, a) => hex + Math.round(a*255).toString(16).padStart(2,'0');
+
+function initChart(id) {
+  switch(id) {
+    case 's1': initChart1(); break;
+    case 's2': initChart2(); break;
+    case 's3': initChart3(); break;
+    case 's4': initChart4(); break;
+    case 's5': initChart5(); break;
+  }
+}
+
+// Chart 1 – Stacked bar por tipo de centro
+function initChart1() {
+  const labels = ['C. Form. Permanente','C. Donación Cuerpos','Colegios Mayores','Consejo Social','Consorcio Urb.','Defensor Univ.','Esc. Esp. Prof.','Esc. Doctorado','Esc. Gobierno','Facultades','Fund. General','H. Clínico Vet.','Institutos Univ.','Interv. Serv. Fisc.','Servicios'];
+  const carrera  = [10,3,12,2,3,6,6,6,5,744,2,12,17,4,612];
+  const interino = [0,0,1,0,0,0,0,1,1,120,0,2,1,0,94];
+  const eventual = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,3];
+  charts['s1'] = new Chart(document.getElementById('chart1'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'F. Carrera',  data: carrera,  backgroundColor: ALPHA(RED,.85),    borderRadius:4 },
+        { label:'F. Interino', data: interino, backgroundColor: ALPHA(ORANGE,.8),  borderRadius:4 },
+        { label:'P. Eventual', data: eventual, backgroundColor: ALPHA(BLUE,.8),    borderRadius:4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{ position:'top' }, tooltip:{ mode:'index', intersect:false } },
+      scales: {
+        x: { stacked:true, ticks:{ font:{size:10} } },
+        y: { stacked:true, title:{ display:true, text:'Personas' } }
+      }
+    }
+  });
+}
+
+// Chart 2 – Horizontal bar por facultad (total)
+function initChart2() {
+  const raw = [
+    {l:'F. Filología',v:59},{l:'F. CC. Económicas',v:53},{l:'F. Derecho',v:53},
+    {l:'F. Geografía e Hist.',v:46},{l:'F. CC. Información',v:44},{l:'F. Medicina',v:49},
+    {l:'F. CC. Políticas',v:42},{l:'F. Psicología',v:40},{l:'F. Educación-CFP',v:38},
+    {l:'F. CC. Físicas',v:32},{l:'F. CC. Químicas',v:32},{l:'F. CC. Biológicas',v:30},
+    {l:'F. CC. Matemáticas',v:29},{l:'F. Filosofía',v:28},{l:'F. Bellas Artes',v:27},
+    {l:'F. CC. Geológicas',v:25},{l:'F. Informática',v:25},{l:'F. Comercio y Tur.',v:24},
+    {l:'F. Óptica y Optom.',v:21},{l:'F. Trabajo Social',v:21},{l:'F. Odontología',v:31},
+    {l:'F. Veterinaria',v:31},{l:'F. Enfermería',v:20},{l:'F. Farmacia',v:33},
+    {l:'F. Estudios Estad.',v:16},{l:'F. CC. Doc.',v:16}
+  ].sort((a,b)=>b.v-a.v);
+  charts['s2'] = new Chart(document.getElementById('chart2'), {
+    type: 'bar',
+    data: {
+      labels: raw.map(x=>x.l),
+      datasets:[{
+        label:'Total personal',
+        data: raw.map(x=>x.v),
+        backgroundColor: raw.map((_,i)=> `hsl(${350 - i*8},${70-i*1}%,${35+i*1}%)`),
+        borderRadius: 5,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins:{ legend:{display:false} },
+      scales:{
+        x:{ title:{display:true,text:'Personas'} },
+        y:{ ticks:{ font:{size:11} } }
+      }
+    }
+  });
+}
+
+// Chart 3 – Donut + Bar sexo global
+function initChart3() {
+  charts['s3a'] = new Chart(document.getElementById('chart3a'),{
+    type:'doughnut',
+    data:{
+      labels:['F. Carrera','F. Interino','P. Eventual'],
+      datasets:[{ data:[1444,220,3], backgroundColor:[RED, ORANGE, BLUE], borderWidth:2, borderColor:'#fff' }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom'},
+        title:{display:true,text:'Distribución por tipo de personal',font:{size:13}}
+      }
+    }
+  });
+  charts['s3b'] = new Chart(document.getElementById('chart3b'),{
+    type:'bar',
+    data:{
+      labels:['F. Carrera','F. Interino','P. Eventual'],
+      datasets:[
+        {label:'Hombres', data:[390,53,1], backgroundColor: ALPHA(PURPLE,.75), borderRadius:5},
+        {label:'Mujeres', data:[1054,167,2], backgroundColor: ALPHA(BLUE,.75), borderRadius:5},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'top'},title:{display:true,text:'Por sexo y tipo',font:{size:13}}},
+      scales:{x:{},y:{title:{display:true,text:'Personas'}}}
+    }
+  });
+}
+
+// Chart 4 – Grouped bar hombres vs mujeres
+function initChart4() {
+  charts['s4'] = new Chart(document.getElementById('chart4'),{
+    type:'bar',
+    data:{
+      labels:['F. Carrera','F. Interino','P. Eventual','Total'],
+      datasets:[
+        {label:'Hombres', data:[390,53,1,444], backgroundColor: ALPHA(PURPLE,.8), borderRadius:6},
+        {label:'Mujeres', data:[1054,167,2,1223], backgroundColor: ALPHA(BLUE,.8), borderRadius:6},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'top'}},
+      scales:{y:{title:{display:true,text:'Personas'}}}
+    }
+  });
+}
+
+// Chart 5 – Age grouped bar
+function initChart5() {
+  const ages = ['20–24','25–29','30–34','35–39','40–44','45–49','50–54','55–59','60–64','65 y +'];
+  const data = {
+    carrera:  { hombre:[0,8,12,27,33,62,48,89,98,12],  mujer:[2,11,25,41,68,122,171,271,297,47] },
+    interino: { hombre:[1,4,3,12,10,5,8,5,5,0],        mujer:[1,4,8,10,24,35,38,30,15,2] },
+    eventual: { hombre:[0,0,0,0,0,0,0,1,0,0],          mujer:[0,0,0,0,0,0,0,0,1,1] }
+  };
+  const d = data[currentAgeTab];
+  const titles = {carrera:'F. Carrera',interino:'F. Interino',eventual:'P. Eventual'};
+  charts['s5'] = new Chart(document.getElementById('chart5'),{
+    type:'bar',
+    data:{
+      labels: ages,
+      datasets:[
+        {label:'Hombres', data:d.hombre, backgroundColor: ALPHA(PURPLE,.8), borderRadius:5},
+        {label:'Mujeres', data:d.mujer,  backgroundColor: ALPHA(BLUE,.8),   borderRadius:5},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top'},
+        title:{display:true, text:'Distribución por edad y sexo · '+titles[currentAgeTab], font:{size:13}}
+      },
+      scales:{
+        x:{title:{display:true,text:'Grupo de edad'}},
+        y:{title:{display:true,text:'Personas'}}
+      }
+    }
+  });
+}
+
+// ── BACK TO TOP ──────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('back-top').classList.toggle('show', window.scrollY > 300);
+});
+
+// ── ACTIVE NAV ────────────────────────────────────────────────
+const navLinks = document.querySelectorAll('.sidebar nav a');
+const sections = ['s1','s2','s3','s4','s5'].map(id=>document.getElementById(id));
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  navLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#'+cur); });
+}, {passive:true});
+</script>
+</body>
+</html>
